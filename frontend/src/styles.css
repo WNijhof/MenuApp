@@ -50,10 +50,15 @@ a:hover {
   color: var(--accent-hover);
 }
 
+/* viewport-fit=cover (index.html) lets the page run under a phone's notch
+   and home bar, so the edges keep clear of those safe areas. */
 .app {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
+  padding-top: max(1.5rem, env(safe-area-inset-top));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-bottom: max(4rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
 }
 
 .app-header {
@@ -1089,7 +1094,10 @@ button.danger {
   }
 
   .app {
-    padding: 0.9rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom));
+    padding-top: max(0.9rem, env(safe-area-inset-top));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    padding-left: max(0.75rem, env(safe-area-inset-left));
   }
 
   .app-header {

@@ -92,6 +92,8 @@ export default function WeekView({ weekStartDate, onWeekChange }) {
   // e.g. "Thursday: no recipe" would be misleading, so just don't render
   // placeholder cards or day names in that case.
   const visibleDays = (menu?.days || []).filter((d) => isFullWeek || d.recipe || d.avg);
+  // Phone only: fold the planning controls away once there are dishes to show.
+  const canFoldPlan = hasMenu && visibleDays.some((d) => d.recipe || d.avg);
 
   // --- spare candidates ---------------------------------------------------
 
@@ -370,7 +372,7 @@ export default function WeekView({ weekStartDate, onWeekChange }) {
 
       {/* On a phone the planning controls fold away once a week exists, so
           the dishes are what you see first (see .week-plan in styles.css). */}
-      {hasMenu && (
+      {canFoldPlan && (
         <button
           type="button"
           className="week-plan-toggle"
@@ -382,7 +384,7 @@ export default function WeekView({ weekStartDate, onWeekChange }) {
         </button>
       )}
 
-      <div className={hasMenu && !planOpen ? "week-plan week-plan-folded" : "week-plan"}>
+      <div className={canFoldPlan && !planOpen ? "week-plan week-plan-folded" : "week-plan"}>
         <LeftoverManager />
 
         <div className="toolbar course-count-toolbar">
