@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { thumbUrl } from "../api.js";
+import { recipeLink, thumbUrl } from "../api.js";
 import { dishTypeLabel } from "../dishTypes.js";
 import { courseLabel } from "../courses.js";
 import { useTranslation } from "../i18n.jsx";
@@ -48,6 +48,9 @@ export default function DayCard({
   const [showDetail, setShowDetail] = useState(false);
   const [showIngredients, setShowIngredients] = useState(false);
   const changedIngredients = Object.keys(ingredientOverrides || {}).length;
+  // A hand-typed recipe opens in-app (its own ingredients/steps), so its
+  // optional web link gets a separate button instead of the card itself.
+  const manualLink = recipe?.is_manual && !avg ? recipeLink(recipe) : null;
   // Hand-replaced lines matter while cooking (you bought something else than
   // the recipe says), so they're listed on the card itself. Lines that were
   // only left off the list (already at home) don't change the cooking.
@@ -245,24 +248,40 @@ export default function DayCard({
               </ul>
             </div>
           )}
-          {onRate && (
+          {(onRate || manualLink) && (
             <div className="rating-buttons day-card-rating">
-              <button
-                className={recipe.rating === "like" ? "icon-button active" : "icon-button"}
-                onClick={() => onRate("like")}
-                title={t("day.favorite")}
-                aria-label={t("day.favorite")}
-              >
-                👍
-              </button>
-              <button
-                className={recipe.rating === "dislike" ? "icon-button active" : "icon-button"}
-                onClick={() => onRate("dislike")}
-                title={t("day.dislike")}
-                aria-label={t("day.dislike")}
-              >
-                👎
-              </button>
+              {manualLink && (
+                <a
+                  className="icon-button day-card-link"
+                  href={manualLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={t("recipes.openLink")}
+                  aria-label={t("recipes.openLink")}
+                >
+                  🔗
+                </a>
+              )}
+              {onRate && (
+                <>
+                  <button
+                    className={recipe.rating === "like" ? "icon-button active" : "icon-button"}
+                    onClick={() => onRate("like")}
+                    title={t("day.favorite")}
+                    aria-label={t("day.favorite")}
+                  >
+                    👍
+                  </button>
+                  <button
+                    className={recipe.rating === "dislike" ? "icon-button active" : "icon-button"}
+                    onClick={() => onRate("dislike")}
+                    title={t("day.dislike")}
+                    aria-label={t("day.dislike")}
+                  >
+                    👎
+                  </button>
+                </>
+              )}
             </div>
           )}
         </>

@@ -60,6 +60,11 @@ class Recipe(Base):
     # have no real page behind their `url` (see add_manual_recipe), so the
     # frontend uses this flag to show/edit them in-app instead of linking out.
     is_manual: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Optional web page for a hand-typed recipe (e.g. where it came from, if
+    # the site couldn't be read automatically). Kept apart from `url`, which
+    # stays the unique synthetic placeholder for manual recipes; scraped
+    # recipes leave this empty and link to `url` itself.
+    link_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     # 'nl' or 'en' - the language the recipe's own text is written in (from
     # the site's schema.org `inLanguage` when present, otherwise guessed;
     # see services/language_detect.py). Used to translate ingredient lines

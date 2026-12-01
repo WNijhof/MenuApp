@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api.js";
+import { api, recipeLink } from "../api.js";
 import { dishTypeLabel } from "../dishTypes.js";
 import { courseLabel } from "../courses.js";
 import { useTranslation } from "../i18n.jsx";
@@ -55,9 +55,13 @@ export default function NietLekkerView() {
           {recipes.map((recipe) => (
             <tr key={recipe.id}>
               <td>
-                <a href={recipe.url} target="_blank" rel="noreferrer">
-                  {recipe.title}
-                </a>
+                {recipeLink(recipe) ? (
+                  <a href={recipeLink(recipe)} target="_blank" rel="noreferrer">
+                    {recipe.title}
+                  </a>
+                ) : (
+                  <span>{recipe.title}</span>
+                )}
               </td>
               <td>{dishTypeLabel(recipe.dish_type, language)}</td>
               <td>{courseLabel(recipe.course, language)}</td>

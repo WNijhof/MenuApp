@@ -52,6 +52,7 @@ class RecipeOut(BaseModel):
     total_time_minutes: int | None
     servings: str | None
     is_manual: bool = False
+    link_url: str | None = None  # manual recipes only; see models.Recipe
 
     @staticmethod
     def from_model(recipe):
@@ -74,6 +75,7 @@ class RecipeOut(BaseModel):
             total_time_minutes=recipe.total_time_minutes,
             servings=recipe.servings,
             is_manual=recipe.is_manual,
+            link_url=recipe.link_url,
         )
 
 
@@ -87,6 +89,7 @@ class RecipeManualCreate(BaseModel):
     instructions: list[str]
     servings: str | None = None
     course: str | None = None
+    link_url: str | None = None
 
 
 class RatingUpdate(BaseModel):

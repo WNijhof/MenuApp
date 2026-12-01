@@ -137,14 +137,14 @@ export default function SourceManager() {
                   {source.base_url}
                 </a>
               </td>
-              <td>
+              <td data-label={t("sources.colEnabled")}>
                 <input
                   type="checkbox"
                   checked={source.enabled}
                   onChange={() => handleToggle(source)}
                 />
               </td>
-              <td>
+              <td data-label={t("sources.colLastSync")}>
                 {source.last_synced_at
                   ? new Date(source.last_synced_at).toLocaleString(locale)
                   : t("sources.never")}
@@ -152,7 +152,7 @@ export default function SourceManager() {
                   <div className="error-text small">{source.last_sync_error}</div>
                 )}
               </td>
-              <td>{source.recipe_count}</td>
+              <td data-label={t("sources.colRecipeCount")}>{source.recipe_count}</td>
               <td className="row-actions">
                 <button onClick={() => handleSync(source)} disabled={syncingId === source.id}>
                   {syncingId === source.id ? "…" : t("sources.syncOne")}

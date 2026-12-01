@@ -1,6 +1,7 @@
 import datetime
 import json
 import uuid
+from urllib.parse import urlparse
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException
@@ -29,6 +30,31 @@ def _clean_lines(lines: list[str]) -> list[str]:
     return [line.strip() for line in lines if line.strip()]
 
 
+def _clean_link(raw: str | None, lang: str) -> str | None:
+    """Normalise the optional web link of a manual recipe. A bare
+    "www.site.nl/recept" gets https:// in front; anything that isn't a plain
+    http(s) address is refused, since the frontend renders it as an href."""
+    link = (raw or "").strip()
+    if not link:
+        return None
+    if "://" not in link:
+        link = f"https://{link}"
+    parsed = urlparse(link)
+    try:
+        parsed.port  # raises on a malformed port, e.g. "https://a:b"
+    except ValueError:
+        parsed = None
+    if (
+        parsed is None
+        or parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        or any(ch.isspace() for ch in link)
+        or len(link) > 1000
+    ):
+        raise HTTPException(400, t("invalid_recipe_link", lang))
+    return link
+
+
 def _apply_manual_payload(recipe: Recipe, payload: schemas.RecipeManualCreate, lang: str) -> None:
     title = payload.title.strip()
     ingredients = _clean_lines(payload.ingredients)
@@ -39,8 +65,10 @@ def _apply_manual_payload(recipe: Recipe, payload: schemas.RecipeManualCreate, l
         raise HTTPException(400, t("recipe_ingredients_required", lang))
     if payload.course is not None and payload.course not in VALID_COURSES:
         raise HTTPException(400, t("invalid_course", lang))
+    link_url = _clean_link(payload.link_url, lang)
 
     recipe.title = title
+    recipe.link_url = link_url
     recipe.ingredients_json = json.dumps(ingredients)
     recipe.instructions_json = json.dumps(instructions)
     recipe.servings = payload.servings.strip() if payload.servings else None
@@ -133,9 +161,10 @@ def add_recipe_by_url(payload: schemas.AddRecipeUrl, db: Session = Depends(get_d
 @router.post("/manual", response_model=schemas.RecipeOut)
 def add_manual_recipe(payload: schemas.RecipeManualCreate, db: Session = Depends(get_db)):
     lang = get_language(db)
-    # No real page behind a hand-typed recipe, so `url` (unique + required,
+    # No scraped page behind a hand-typed recipe, so `url` (unique + required,
     # see models.Recipe) gets a synthetic placeholder instead - never
     # rendered as a clickable link by the frontend (is_manual gates that).
+    # A web page the user wants to keep with it goes in `link_url`.
     recipe = Recipe(source_id=None, url=f"manual:{uuid.uuid4()}", is_manual=True)
     _apply_manual_payload(recipe, payload, lang)
     db.add(recipe)

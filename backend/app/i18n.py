@@ -88,6 +88,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "At least one ingredient is required",
         "nl": "Minstens één ingrediënt is verplicht",
     },
+    "invalid_recipe_link": {
+        "en": "That link doesn't look like a web address (e.g. https://example.com/recipe)",
+        "nl": "Die link lijkt geen webadres (bv. https://voorbeeld.nl/recept)",
+    },
     "recipe_not_manual": {
         "en": "This recipe wasn't added manually and can't be edited this way",
         "nl": "Dit recept is niet handmatig toegevoegd en kan zo niet bewerkt worden",

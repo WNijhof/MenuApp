@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { api, thumbUrl } from "../api.js";
+import { api, recipeLink, thumbUrl } from "../api.js";
 import { dishTypeLabel } from "../dishTypes.js";
 import { courseLabels, courseLabel } from "../courses.js";
 import { useTranslation } from "../i18n.jsx";
@@ -29,6 +29,7 @@ export default function RecipeManager() {
   const [manualInstructions, setManualInstructions] = useState("");
   const [manualServings, setManualServings] = useState("");
   const [manualCourse, setManualCourse] = useState("");
+  const [manualLink, setManualLink] = useState("");
 
   const load = async (course = courseFilter) => {
     setLoading(true);
@@ -74,6 +75,7 @@ export default function RecipeManager() {
     setManualInstructions("");
     setManualServings("");
     setManualCourse("");
+    setManualLink("");
   };
 
   const handleManualSubmit = async (e) => {
@@ -87,6 +89,7 @@ export default function RecipeManager() {
       instructions: manualInstructions.split("\n"),
       servings: manualServings.trim() || null,
       course: manualCourse || null,
+      link_url: manualLink.trim() || null,
     };
     try {
       if (editingId) {
@@ -111,6 +114,8 @@ export default function RecipeManager() {
     setManualInstructions(recipe.instructions.join("\n"));
     setManualServings(recipe.servings || "");
     setManualCourse(recipe.course || "");
+    setManualLink(recipe.link_url || "");
+    window.scrollTo({ top: 0, behavior: "smooth" }); // the form sits above the list
   };
 
   const handleDelete = async (recipe) => {
@@ -196,6 +201,16 @@ export default function RecipeManager() {
               placeholder={t("recipes.manualTitlePlaceholder")}
               value={manualTitle}
               onChange={(e) => setManualTitle(e.target.value)}
+            />
+            <input
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              placeholder={t("recipes.manualLinkPlaceholder")}
+              value={manualLink}
+              onChange={(e) => setManualLink(e.target.value)}
             />
             <textarea
               className="shopping-list-textarea"
@@ -297,12 +312,12 @@ export default function RecipeManager() {
                 ) : (
                   <span className="recipe-thumb recipe-thumb-empty" />
                 )}
-                {recipe.is_manual ? (
-                  <span>{recipe.title}</span>
-                ) : (
-                  <a href={recipe.url} target="_blank" rel="noreferrer">
+                {recipeLink(recipe) ? (
+                  <a href={recipeLink(recipe)} target="_blank" rel="noreferrer">
                     {recipe.title}
                   </a>
+                ) : (
+                  <span>{recipe.title}</span>
                 )}
                 {recipe.is_manual && <span className="manual-badge">{t("recipes.manualBadge")}</span>}
               </td>

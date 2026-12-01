@@ -141,3 +141,8 @@ export const api = {
 // Small cached WebP of a recipe's photo (falls back to the original image
 // server-side until it has been generated).
 export const thumbUrl = (recipe) => `${BASE}/recipes/${recipe.id}/thumb`;
+
+// Where a recipe's title should link to: the scraped page, or - for a
+// hand-typed recipe - the optional web link the user saved with it (its
+// `url` is only an internal placeholder). null = nothing to link to.
+export const recipeLink = (recipe) => (recipe?.is_manual ? recipe.link_url || null : recipe?.url || null);

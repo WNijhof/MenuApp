@@ -43,6 +43,7 @@ _COLUMN_MIGRATIONS = [
     ("app_settings", "accent_color", "VARCHAR(20)"),
     ("app_settings", "language", "VARCHAR(5) DEFAULT 'en'"),
     ("recipes", "is_manual", "BOOLEAN DEFAULT 0"),
+    ("recipes", "link_url", "VARCHAR(1000)"),
     ("week_menu_days", "pinned", "BOOLEAN DEFAULT 0"),
     ("week_menu_days", "cooked", "BOOLEAN DEFAULT 0"),
     ("week_menu_days", "skip_shopping", "BOOLEAN DEFAULT 0"),

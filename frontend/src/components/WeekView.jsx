@@ -15,6 +15,7 @@ export default function WeekView({ weekStartDate, onWeekChange }) {
   const [regenerating, setRegenerating] = useState(false);
   const [refreshingDay, setRefreshingDay] = useState(null);
   const [freezing, setFreezing] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false); // phone only: show the planning controls
   const [error, setError] = useState(null);
   const [dayWarning, setDayWarning] = useState(null);
   const [counts, setCounts] = useState(DEFAULT_COUNTS);
@@ -367,61 +368,77 @@ export default function WeekView({ weekStartDate, onWeekChange }) {
     <div>
       <WeekPicker weekStartDate={menu?.week_start_date || weekStartDate} onChange={onWeekChange} />
 
-      <LeftoverManager />
-
-      <div className="toolbar course-count-toolbar">
-        <label>
-          {t("course.mains")}:{" "}
-          <input
-            type="number"
-            min="0"
-            max={DAYS_PER_WEEK}
-            value={counts.hoofdgerecht}
-            disabled={isFrozen}
-            onChange={(e) => handleCountChange("hoofdgerecht", e.target.value)}
-          />
-        </label>
-        <label>
-          {t("course.starters")}:{" "}
-          <input
-            type="number"
-            min="0"
-            max={DAYS_PER_WEEK}
-            value={counts.voorgerecht}
-            disabled={isFrozen}
-            onChange={(e) => handleCountChange("voorgerecht", e.target.value)}
-          />
-        </label>
-        <label>
-          {t("course.desserts")}:{" "}
-          <input
-            type="number"
-            min="0"
-            max={DAYS_PER_WEEK}
-            value={counts.nagerecht}
-            disabled={isFrozen}
-            onChange={(e) => handleCountChange("nagerecht", e.target.value)}
-          />
-        </label>
-        <button onClick={handleRegenerate} disabled={regenerating || !countsValid || isFrozen}>
-          {regenerating ? t("common.busy") : t("week.generate")}
+      {/* On a phone the planning controls fold away once a week exists, so
+          the dishes are what you see first (see .week-plan in styles.css). */}
+      {hasMenu && (
+        <button
+          type="button"
+          className="week-plan-toggle"
+          onClick={() => setPlanOpen((open) => !open)}
+          aria-expanded={planOpen}
+        >
+          <span>⚙️ {t("week.planToggle")}</span>
+          <span aria-hidden="true">{planOpen ? "▴" : "▾"}</span>
         </button>
-        {hasMenu && (
-          <button
-            className={isFrozen ? "active" : ""}
-            onClick={handleToggleFrozen}
-            disabled={freezing}
-            title={isFrozen ? t("week.unfreezeTitle") : t("week.freezeTitle")}
-          >
-            {freezing ? t("common.busy") : isFrozen ? t("week.unfreeze") : t("week.freeze")}
-          </button>
-        )}
-      </div>
-      {!countsValid && (
-        <p className="error-text">{t("course.countTooHigh", { max: DAYS_PER_WEEK, count: countsTotal })}</p>
       )}
-      {hasMenu && !isFrozen && <p className="help-text small">{t("week.pinHelp")}</p>}
-      {hasMenu && !isFrozen && <p className="help-text small">{t("avg.help")}</p>}
+
+      <div className={hasMenu && !planOpen ? "week-plan week-plan-folded" : "week-plan"}>
+        <LeftoverManager />
+
+        <div className="toolbar course-count-toolbar">
+          <label>
+            {t("course.mains")}:{" "}
+            <input
+              type="number"
+              min="0"
+              max={DAYS_PER_WEEK}
+              value={counts.hoofdgerecht}
+              disabled={isFrozen}
+              onChange={(e) => handleCountChange("hoofdgerecht", e.target.value)}
+            />
+          </label>
+          <label>
+            {t("course.starters")}:{" "}
+            <input
+              type="number"
+              min="0"
+              max={DAYS_PER_WEEK}
+              value={counts.voorgerecht}
+              disabled={isFrozen}
+              onChange={(e) => handleCountChange("voorgerecht", e.target.value)}
+            />
+          </label>
+          <label>
+            {t("course.desserts")}:{" "}
+            <input
+              type="number"
+              min="0"
+              max={DAYS_PER_WEEK}
+              value={counts.nagerecht}
+              disabled={isFrozen}
+              onChange={(e) => handleCountChange("nagerecht", e.target.value)}
+            />
+          </label>
+          <button onClick={handleRegenerate} disabled={regenerating || !countsValid || isFrozen}>
+            {regenerating ? t("common.busy") : t("week.generate")}
+          </button>
+          {hasMenu && (
+            <button
+              className={isFrozen ? "active" : ""}
+              onClick={handleToggleFrozen}
+              disabled={freezing}
+              title={isFrozen ? t("week.unfreezeTitle") : t("week.freezeTitle")}
+            >
+              {freezing ? t("common.busy") : isFrozen ? t("week.unfreeze") : t("week.freeze")}
+            </button>
+          )}
+        </div>
+        {!countsValid && (
+          <p className="error-text">{t("course.countTooHigh", { max: DAYS_PER_WEEK, count: countsTotal })}</p>
+        )}
+        {hasMenu && !isFrozen && <p className="help-text small">{t("week.pinHelp")}</p>}
+        {hasMenu && !isFrozen && <p className="help-text small">{t("avg.help")}</p>}
+      </div>
       {isFrozen && <p className="status-text">{t("week.frozenNotice")}</p>}
 
       {error && <p className="error-text">{error}</p>}

@@ -16,6 +16,9 @@ const translations = {
     "tabs.recipes": "Recipes",
     "tabs.disliked": "Disliked",
     "tabs.settings": "Settings",
+    "tabs.shoppingShort": "Shopping",
+    "tabs.weekShort": "Menu",
+    "tabs.more": "More",
 
     "common.add": "Add",
     "common.delete": "Delete",
@@ -36,6 +39,7 @@ const translations = {
 
     "week.loading": "Loading weekly menu…",
     "week.generate": "Generate new week",
+    "week.planToggle": "Plan week: leftovers & number of dishes",
     "week.freeze": "Freeze week",
     "week.unfreeze": "❄️ Unfreeze week",
     "week.freezeTitle": "Freeze this week so nothing changes by accident (e.g. after doing the groceries)",
@@ -144,6 +148,8 @@ const translations = {
     "recipes.manualCourseAuto": "Course: auto-detect from title",
     "recipes.manualCancelEdit": "Cancel",
     "recipes.manualBadge": "own recipe",
+    "recipes.manualLinkPlaceholder": "Link to the recipe online (optional), e.g. https://…",
+    "recipes.openLink": "Open recipe website",
     "recipes.ingredients": "Ingredients",
     "recipes.instructions": "Instructions",
     "recipes.noIngredients": "No ingredients listed.",
@@ -227,6 +233,9 @@ const translations = {
     "tabs.recipes": "Recepten",
     "tabs.disliked": "Niet lekker",
     "tabs.settings": "Instellingen",
+    "tabs.shoppingShort": "Boodschappen",
+    "tabs.weekShort": "Weekmenu",
+    "tabs.more": "Meer",
 
     "common.add": "Toevoegen",
     "common.delete": "Verwijder",
@@ -247,6 +256,7 @@ const translations = {
 
     "week.loading": "Weekmenu wordt geladen…",
     "week.generate": "Genereer nieuwe week",
+    "week.planToggle": "Week plannen: restjes & aantal gerechten",
     "week.freeze": "Bevries week",
     "week.unfreeze": "❄️ Ontdooi week",
     "week.freezeTitle": "Bevries deze week zodat er niets meer per ongeluk verandert (bijv. na het doen van de boodschappen)",
@@ -355,6 +365,8 @@ const translations = {
     "recipes.manualCourseAuto": "Gang: automatisch bepalen op basis van titel",
     "recipes.manualCancelEdit": "Annuleren",
     "recipes.manualBadge": "eigen recept",
+    "recipes.manualLinkPlaceholder": "Link naar het recept online (optioneel), bv. https://…",
+    "recipes.openLink": "Open recept-website",
     "recipes.ingredients": "Ingrediënten",
     "recipes.instructions": "Bereidingswijze",
     "recipes.noIngredients": "Geen ingrediënten opgegeven.",

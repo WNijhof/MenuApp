@@ -72,6 +72,7 @@ a:hover {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -105,8 +106,12 @@ button {
   font-size: 0.9rem;
 }
 
-button:hover:not(:disabled) {
-  border-color: var(--accent);
+/* Hover only where there is a real pointer - on a phone a tapped button
+   would otherwise keep its hover border until the next tap elsewhere. */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
 }
 
 button:disabled {
@@ -214,6 +219,10 @@ button.danger {
   letter-spacing: 0.03em;
   color: var(--accent);
   font-weight: 600;
+}
+
+.day-card-info .dish-type-badge + .dish-type-badge {
+  margin-left: 0.5rem;
 }
 
 .time-badge {
@@ -1046,4 +1055,418 @@ button.danger {
 
 .ingredient-replaced strong {
   color: var(--text);
+}
+
+/* --- links of hand-typed recipes ------------------------------------------ */
+
+.day-card-link {
+  margin-right: auto;
+  text-decoration: none;
+}
+
+.modal-link {
+  margin: -0.4rem 0 1rem;
+  font-size: 0.9rem;
+}
+
+/* --- phone layout ---------------------------------------------------------- */
+
+/* Desktop keeps the tab row at the top; the phone gets a bottom bar. */
+.mobile-only,
+.bottom-nav,
+.more-sheet-overlay {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .desktop-only,
+  .top-tabs {
+    display: none;
+  }
+
+  .mobile-only {
+    display: inline;
+  }
+
+  .app {
+    padding: 0.9rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    margin-bottom: 0.9rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.3rem;
+  }
+
+  /* 16px keeps iOS from zooming the page in when a field gets focus. */
+  input,
+  select,
+  textarea,
+  .inline-form input,
+  .recipe-autocomplete input,
+  .manual-recipe-form input[type="text"],
+  .manual-recipe-form-row select,
+  .ingredient-edit-row input[type="text"],
+  .shopping-list-textarea,
+  .day-card-swap-search input {
+    font-size: 16px;
+  }
+
+  button {
+    min-height: 2.5rem;
+  }
+
+  .status-badge-button {
+    min-height: 0;
+  }
+
+  .icon-button {
+    min-width: 2.3rem;
+    min-height: 2.3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .help-text {
+    font-size: 0.85rem;
+  }
+
+  /* bottom navigation */
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    min-width: 0;
+    min-height: 3.3rem;
+    padding: 0.3rem 0.2rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bottom-nav-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .bottom-nav-item.active {
+    color: var(--accent);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .more-sheet-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .more-sheet {
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(4.4rem + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  .more-sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 3rem;
+    padding: 0.5rem 0.8rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .more-sheet-item.active {
+    color: var(--accent);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .more-sheet-icon {
+    width: 1.6rem;
+    text-align: center;
+    font-size: 1.2rem;
+  }
+
+  /* week view: one column of compact cards (photo left, title right) */
+  .week-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .day-card-header {
+    padding: 0.4rem 0.6rem;
+  }
+
+  /* six buttons next to the day name: keep them on one line on a phone */
+  .day-card-header-actions .icon-button {
+    min-width: 2.1rem;
+    padding: 0.25rem 0.3rem;
+  }
+
+  .day-card-cooked-check {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .day-card-body,
+  .day-card-body.day-card-body-button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.7rem;
+  }
+
+  .day-card-body img,
+  .day-card-image-placeholder {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex-shrink: 0;
+    border-radius: 8px;
+  }
+
+  .day-card-info {
+    padding: 0;
+    min-width: 0;
+  }
+
+  .day-card-rating {
+    padding: 0 0.5rem 0.4rem;
+  }
+
+  .day-card-swap-search {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .course-count-toolbar {
+    gap: 0.6rem 0.9rem;
+  }
+
+  .course-count-toolbar input[type="number"] {
+    width: 3.2rem;
+  }
+
+  .week-picker input[type="date"] {
+    min-height: 2.5rem;
+  }
+
+  .leftover-manager {
+    padding: 0.7rem 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .inline-form input {
+    min-width: 0;
+    flex: 1 1 10rem;
+  }
+
+  /* shopping list: roomier rows that are easy to tap */
+  .shopping-list-items li {
+    padding: 0.55rem 0.7rem;
+    font-size: 1rem;
+  }
+
+  .shopping-list-items li button {
+    min-width: 2.5rem;
+    font-size: 1.3rem;
+  }
+
+  .frequent-chip button {
+    min-height: 2.2rem;
+    font-size: 0.9rem;
+  }
+
+  /* tables become a stack of cards */
+  /* `table.` / `tbody` on purpose: one notch more specific than the
+     desktop rules, whose var() borders otherwise kept showing in Chrome. */
+  table.data-table,
+  .data-table tbody {
+    display: block;
+    border: none;
+    border-collapse: separate;
+    background: none;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.8rem;
+    margin-bottom: 0.6rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .data-table tbody th,
+  .data-table tbody td {
+    display: block;
+    padding: 0;
+    border: none;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .data-table td:first-child {
+    flex-basis: 100%;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .data-table td[data-label]::before {
+    content: attr(data-label) ": ";
+  }
+
+  .data-table .truncate {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+
+  .data-table .row-actions {
+    margin-left: auto;
+  }
+
+  .data-table .rating-buttons {
+    margin-left: auto;
+  }
+
+  .data-table .rating-buttons + .row-actions {
+    margin-left: 0;
+  }
+
+  .data-table td.recipe-title-cell,
+  .data-table td.row-actions,
+  .data-table td.rating-buttons {
+    display: flex;
+    align-items: center;
+  }
+
+  .data-table td.recipe-title-cell {
+    flex-wrap: wrap;
+    gap: 0.2rem 0;
+  }
+
+  .recipe-add-tabs {
+    display: flex;
+  }
+
+  .recipe-add-tabs .tab {
+    flex: 1;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .recipe-search-input {
+    flex-basis: 100%;
+    min-height: 2.5rem;
+  }
+
+  .manual-recipe-form-row > * {
+    flex: 1 1 12rem;
+  }
+
+  .history-week {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .history-days li {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+
+  .history-days .day-name {
+    min-width: 5.5rem;
+  }
+
+  /* dialogs slide up from the bottom, full width */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-panel {
+    max-width: none;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-radius: 16px 16px 0 0;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .modal-list {
+    font-size: 1rem;
+  }
+
+  .ingredient-edit-actions button {
+    flex: 1;
+  }
+}
+
+/* Week view on a phone: planning controls fold behind one button. */
+.week-plan-toggle {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .week-plan-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-bottom: 0.75rem;
+    text-align: left;
+  }
+
+  .week-plan-folded {
+    display: none;
+  }
 }

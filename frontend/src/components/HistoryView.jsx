@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api.js";
+import { api, recipeLink } from "../api.js";
 import { courseLabel } from "../courses.js";
 import { useTranslation } from "../i18n.jsx";
 
@@ -90,9 +90,13 @@ export default function HistoryView() {
                   <span className="day-name">{t(DAY_NAME_KEYS[day.day_of_week])}</span>
                   {day.recipe ? (
                     <>
-                      <a href={day.recipe.url} target="_blank" rel="noreferrer">
-                        {day.recipe.title}
-                      </a>
+                      {recipeLink(day.recipe) ? (
+                        <a href={recipeLink(day.recipe)} target="_blank" rel="noreferrer">
+                          {day.recipe.title}
+                        </a>
+                      ) : (
+                        <span>{day.recipe.title}</span>
+                      )}
                       <span className="help-text small"> ({courseLabel(day.recipe.course, language)})</span>
                     </>
                   ) : day.avg ? (

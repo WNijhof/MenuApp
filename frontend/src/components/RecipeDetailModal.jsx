@@ -1,3 +1,4 @@
+import { recipeLink } from "../api.js";
 import { dishTypeLabel } from "../dishTypes.js";
 import { courseLabel } from "../courses.js";
 import { useTranslation } from "../i18n.jsx";
@@ -7,6 +8,7 @@ import { useTranslation } from "../i18n.jsx";
 // while cooking that something else was bought.
 export default function RecipeDetailModal({ recipe, overrides = {}, onClose }) {
   const { t, language } = useTranslation();
+  const link = recipeLink(recipe);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -22,6 +24,13 @@ export default function RecipeDetailModal({ recipe, overrides = {}, onClose }) {
           <span className="dish-type-badge">{courseLabel(recipe.course, language)}</span>
           {recipe.servings && <span className="time-badge">{recipe.servings}</span>}
         </div>
+        {link && (
+          <p className="modal-link">
+            <a href={link} target="_blank" rel="noreferrer">
+              🔗 {t("recipes.openLink")}
+            </a>
+          </p>
+        )}
 
         <h4>{t("recipes.ingredients")}</h4>
         {recipe.ingredients.length > 0 ? (
