@@ -223,12 +223,17 @@ class AppSettingsOut(BaseModel):
 
 
 class AppSettingsUpdate(BaseModel):
-    default_hoofdgerecht: int
-    default_voorgerecht: int
-    default_nagerecht: int
+    """Partial update: only the fields sent are changed, so the Settings
+    screen can save a color the moment it is picked without also sending
+    course counts that are still being edited. A color sent as null resets
+    it to the default."""
+
+    default_hoofdgerecht: int | None = None
+    default_voorgerecht: int | None = None
+    default_nagerecht: int | None = None
     background_color: str | None = None
     accent_color: str | None = None
-    language: str = "en"
+    language: str | None = None
 
 
 class SyncResult(BaseModel):

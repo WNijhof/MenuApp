@@ -29,6 +29,13 @@ export function applyTheme({ background_color, accent_color } = {}) {
     root.removeProperty("--bg");
   }
 
+  // A phone colors its status/address bar from these tags (index.html holds
+  // the light/dark defaults), so they follow a custom background as well.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    if (meta.dataset.defaultColor === undefined) meta.dataset.defaultColor = meta.content;
+    meta.content = background_color || meta.dataset.defaultColor;
+  });
+
   if (accent_color) {
     root.setProperty("--accent", accent_color);
     root.setProperty("--accent-hover", shade(accent_color, -18));

@@ -13,6 +13,7 @@ router = APIRouter(prefix="/api/settings", tags=["settings"])
 
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 SUPPORTED_LANGUAGES = {"en", "nl"}
+COUNT_FIELDS = ("default_hoofdgerecht", "default_voorgerecht", "default_nagerecht")
 
 
 def _validate_hex_color(value: str | None, field_key: str, lang: str):
@@ -27,25 +28,36 @@ def get_settings(db: Session = Depends(get_db)):
 
 @router.put("", response_model=schemas.AppSettingsOut)
 def update_settings(payload: schemas.AppSettingsUpdate, db: Session = Depends(get_db)):
+    # Only the fields that were sent change (see AppSettingsUpdate).
+    sent = payload.model_fields_set
+    settings = get_or_create_settings(db)
+
     # Validate (and speak) in the language the user is switching to, since
     # by the time this request fires the frontend has already applied it.
-    lang = payload.language if payload.language in SUPPORTED_LANGUAGES else "en"
+    if payload.language is not None:
+        lang = payload.language if payload.language in SUPPORTED_LANGUAGES else "en"
+    else:
+        lang = settings.language
 
-    counts = (payload.default_hoofdgerecht, payload.default_voorgerecht, payload.default_nagerecht)
-    if any(v < 0 for v in counts):
+    # Unsent counts keep their stored value; the total is checked over all three.
+    counts = {}
+    for field in COUNT_FIELDS:
+        value = getattr(payload, field)
+        counts[field] = value if value is not None else getattr(settings, field)
+    if any(v < 0 for v in counts.values()):
         raise HTTPException(400, t("course_counts_negative", lang))
-    total = sum(counts)
+    total = sum(counts.values())
     if total > DAYS_PER_WEEK:
         raise HTTPException(400, t("course_counts_too_high", lang, max=DAYS_PER_WEEK, total=total))
     _validate_hex_color(payload.background_color, "field_background_color", lang)
     _validate_hex_color(payload.accent_color, "field_accent_color", lang)
 
-    settings = get_or_create_settings(db)
-    settings.default_hoofdgerecht = payload.default_hoofdgerecht
-    settings.default_voorgerecht = payload.default_voorgerecht
-    settings.default_nagerecht = payload.default_nagerecht
-    settings.background_color = payload.background_color
-    settings.accent_color = payload.accent_color
+    for field, value in counts.items():
+        setattr(settings, field, value)
+    if "background_color" in sent:
+        settings.background_color = payload.background_color
+    if "accent_color" in sent:
+        settings.accent_color = payload.accent_color
     settings.language = lang
     db.commit()
     db.refresh(settings)
